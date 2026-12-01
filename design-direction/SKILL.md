@@ -1,6 +1,6 @@
 ---
 name: design-direction
-description: Set a product's design direction before any UI is generated, then measure built screens for drift from it. Writes the brief (who it serves, the category assumption it bets against, its peak and end moments), gives each reference one job, shows an undecided look as one screen drawn in three directions for the owner's pick, locks a token system into DESIGN.md for app, website or desktop, and counts drift in type, spacing, colour and radius. Use when starting UI from references, when generated screens look generic or off-brand, or when screens stop matching each other. Building and polishing screens is the impeccable skill; a behaviour bug, its edge cases, or how users behave on a flow is ux-behaviour-audit; how the product moves is motion-direction.
+description: Set a product's design direction before any UI is generated, then measure built screens for drift from it. Writes the brief (who it serves, the category assumption it bets against, its peak and end moments), gives each reference one job, shows an undecided look as one screen drawn in three directions for the owner's pick, locks a token system into DESIGN.md for app, website or desktop, and counts drift in type, spacing, colour and radius, with the primary actions, repeated labels and words on each screen. Use when starting UI from references, when generated screens look generic or off-brand, or when screens stop matching each other. Building and polishing screens is the impeccable skill; a behaviour bug, its edge cases, or how users behave on a flow is ux-behaviour-audit; how the product moves is motion-direction.
 ---
 
 # Design direction
@@ -65,8 +65,10 @@ Inventory each built screen as `references/measure.md` describes for its platfor
 
 ```sh
 python3 <skill-dir>/references/native_inventory.py <screen files> --tokens <token file> --out screen-<name>.json   # native
-python3 <skill-dir>/references/drift.py DESIGN.md screen-*.json --platform <app|web|desktop>
+python3 <skill-dir>/references/drift.py DESIGN.md screen-*.json --platform <app|web|desktop> --mode <doing|selling>
 ```
+
+Beside the token counts, each screen's table carries three content counts: primary actions in one screenful, labels that repeat their heading, and words in the densest screenful, checked against the word budget of the screen's mode. Run selling screens and doing screens separately, each with its `--mode`. `references/presets.md` has the budgets and how the word budget is measured from the pattern reference.
 
 On the existing branch with no `DESIGN.md` yet, pass `none` in its place to check the counts against the platform's budgets only.
 
@@ -74,7 +76,7 @@ Put the first screen built and the latest screen side by side in one image and l
 
 Render the result in chat as one table per screen (metric, budget, found, status), then the findings, each with element, value, nearest token and fix.
 
-Done when every count is within budget or each excess is a finding with its element and fix, and the side-by-side image has been looked at.
+Done when every count is within budget or each excess is a finding with its element and fix, each screen's word count has a budget from a measured reference or is reported as unbudgeted, and the side-by-side image has been looked at.
 
 ## Working habits
 

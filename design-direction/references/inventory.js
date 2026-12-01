@@ -104,6 +104,49 @@
       letterSpacing: s.letterSpacing, color: s.color, sample: sample(el) };
   }
 
+  // Content: what "cut before adding" and "copy says it once" count. Positions are document px,
+  // so a long page is judged one screenful (one viewport height) at a time.
+  const top = (el) => Math.round(el.getBoundingClientRect().top + scrollY);
+  const ownWords = (el) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' ').trim();
+  const wordCount = (t) => (t.match(/\S+/g) || []).length;
+  const blocks = els.map((el) => ({ el, text: ownWords(el) })).filter((b) => b.text)
+    .map((b) => ({ ...b, n: wordCount(b.text), y: top(b.el) }));
+  const densest = (items) => { // the most words inside any window one viewport high
+    const s = [...items].sort((a, b) => a.y - b.y);
+    let best = 0, sum = 0, i = 0;
+    for (let j = 0; j < s.length; j++) {
+      sum += s[j].n;
+      while (s[j].y - s[i].y > innerHeight) sum -= s[i++].n;
+      best = Math.max(best, sum);
+    }
+    return best;
+  };
+  // Every filled, clickable element with its fill: drift.py decides which fill is the primary.
+  const ACTION = 'button,a[href],[role=button],input[type=submit],input[type=button]';
+  const filledActions = els.filter((el) => el.matches(ACTION) && alpha(getComputedStyle(el).backgroundColor) >= 0.5 &&
+      el.getBoundingClientRect().height >= 24)
+    .slice(0, 300).map((el) => ({ background: getComputedStyle(el).backgroundColor, y: top(el), sample: sample(el) }));
+  // A short label that shares a word stem with the heading it sits under ("Last 10 votes" under "Voting").
+  const HEADING = 'h1,h2,h3,h4,h5,h6,[role=heading],legend';
+  const STOP = new Set(['with', 'your', 'from', 'this', 'that', 'more', 'view', 'show', 'have', 'will']);
+  const stems = (t) => new Set((t.toLowerCase().match(/[a-z\u00c0-\u024f]{4,}/g) || []).filter((w) => !STOP.has(w))
+    .map((w) => w.replace(/(ings|ing|ies|es|ed|s|y)$/, '')).filter((w) => w.length >= 3));
+  const repeats = [];
+  for (const b of blocks) {
+    if (b.n > 5 || b.el.closest(`${HEADING},${ACTION},nav`)) continue;
+    let heading = null;
+    for (let a = b.el.parentElement, d = 0; a && d < 6 && !heading; a = a.parentElement, d++) {
+      const before = [...a.querySelectorAll(HEADING)].filter((h) => visible(h) && !skipped(h) &&
+        (h.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING));
+      heading = before[before.length - 1] || null;
+    }
+    if (!heading) continue;
+    const under = stems(heading.innerText);
+    if ([...stems(b.text)].some((w) => under.has(w))) {
+      repeats.push({ heading: sample(heading), label: b.text.replace(/\s+/g, ' ').slice(0, 40) });
+    }
+  }
+
   const sorted = (map) => Object.entries(map).map(([value, e]) => ({ value, ...e })).sort((a, b) => b.count - a.count);
   return {
     url: location.href,
@@ -121,5 +164,10 @@
     radius: sorted(radius),
     shadow: sorted(shadow),
     roles,
+    content: {
+      words: { total: blocks.reduce((a, b) => a + b.n, 0), densestScreen: densest(blocks) },
+      filledActions,
+      repeats: repeats.slice(0, 40),
+    },
   };
 })();

@@ -4,8 +4,16 @@
   drift.py DESIGN.md --platform web                      check the tokens against the budgets
   drift.py DESIGN.md screen-*.json --platform app        check each inventory.js result too
   drift.py none screen-*.json --platform desktop         no DESIGN.md yet: counts against the budgets only
+  drift.py DESIGN.md screen-*.json --platform web --mode selling   use the word budget for selling surfaces
 
 An inventory is the JSON from inventory.js (a rendered page) or native_inventory.py (Swift code).
+
+Beside the token counts, each screen gets three content counts, taken one screenful (one viewport
+height) at a time: primary actions (budget 1), labels that repeat their heading (budget 0), and words.
+The primary is the fill of DESIGN.md's button-primary component, else its colour token named primary,
+else the most saturated fill among the screen's buttons. Words have no built-in budget: a line in
+DESIGN.md's body, "Word budget (doing): 90" or "Word budget (selling): 140", sets one per mode, and
+until then the count is reported only.
 
 Prints one markdown table per screen and a list of findings. Exits 1 when anything is over budget.
 Standard library only.
@@ -25,6 +33,7 @@ BUDGETS = {
     "desktop": dict(sizes=5, system_sizes=7, weights=2, families=2, radii=3, shadows=3),
 }
 ROOT_PX = 16
+PRIMARY_ACTIONS = 1  # per screenful, on every platform
 COLOUR_TOLERANCE = 6  # max RGB distance still counted as the same colour
 
 
@@ -138,7 +147,13 @@ def first_family(f):
 # ---------- the token system
 
 class Tokens:
-    def __init__(self, fm):
+    def __init__(self, fm, body=""):
+        self.word_budgets = {m.lower(): int(n) for m, n in
+                             re.findall(r"(?im)^\W*word budget \((doing|selling)\)\W*?(\d+)", body)}
+        button = (fm.get("components") or {}).get("button-primary") or {}
+        ref = re.fullmatch(r"\{colors\.([\w-]+)\}", str(button.get("backgroundColor", "")).strip())
+        named = (fm.get("colors") or {})
+        self.primary = named.get(ref.group(1)) if ref else button.get("backgroundColor") or named.get("primary")
         self.colours = {k: v for k, v in (fm.get("colors") or {}).items() if isinstance(v, (str, int, float))}
         typo = fm.get("typography") or {}
         self.sizes = {k: size_range(r.get("fontSize")) for k, r in typo.items() if isinstance(r, dict) and r.get("fontSize")}
@@ -182,6 +197,65 @@ def on(e):
 
 def on_grid(px):
     return px <= 2 or abs(px / 4 - round(px / 4)) < 0.01
+
+
+def most_in_one_screen(items, height):
+    """The most items inside any window one viewport high; all of them when there is no viewport."""
+    if not height:
+        return items
+    items = sorted(items, key=lambda a: a["y"])
+    best, i = [], 0
+    for j in range(len(items)):
+        while items[j]["y"] - items[i]["y"] > height:
+            i += 1
+        if j - i + 1 > len(best):
+            best = items[i:j + 1]
+    return best
+
+
+def primary_actions(inv, tokens):
+    """(the primary actions sharing one screenful, how the primary fill was decided)"""
+    filled = inv["content"].get("filledActions") or []
+    if inv.get("source") == "code":
+        return filled, "marked prominent in the code"
+    target, how = rgb(tokens.primary) if tokens.primary else None, "DESIGN.md's primary fill"
+    if target is None:  # no token to go by: the loudest fill among the buttons
+        loud = []
+        for a in filled:
+            c = rgb(a["background"])
+            if c:
+                _, s, v = colorsys.rgb_to_hsv(*(x / 255 for x in c))
+                if s >= 0.25:
+                    loud.append((s * v, c))
+        if not loud:
+            return [], "no saturated button fill on the screen"
+        target = max(loud)[1]
+        how = f"rgb{target}, the most saturated button fill"
+    mine = [a for a in filled if rgb(a["background"]) and alpha(a["background"]) >= 0.99
+            and math.dist(rgb(a["background"]), target) <= COLOUR_TOLERANCE]
+    return most_in_one_screen(mine, inv["viewport"]["h"]), how
+
+
+def check_content(inv, tokens, mode):
+    rows, findings = [], []
+    content = inv.get("content")
+    if not content:  # an inventory from before the content counts
+        return rows, findings
+    code = inv.get("source") == "code"
+    where = "in these files" if code else "in one screenful"
+    acts, how = primary_actions(inv, tokens)
+    rows.append((f"Primary actions {where}", PRIMARY_ACTIONS, len(acts)))
+    if len(acts) > PRIMARY_ACTIONS:
+        names = ", ".join(f'"{a["sample"]}"' for a in acts[:6])
+        findings.append(f"{len(acts)} primary actions {where} ({names}; {how}): keep one and demote the rest")
+    repeats = content.get("repeats") or []
+    if not code:  # code has no heading structure to read
+        rows.append(("Labels that repeat their heading", 0, len(repeats)))
+    for r in repeats[:10]:
+        findings.append(f'label "{r["label"]}" repeats its heading "{r["heading"]}": say it once')
+    where = "in these files" if code else "in the densest screenful"
+    rows.append((f"Words {where}" + (f" ({mode})" if mode else ""), tokens.word_budgets.get(mode), content["words"]["densestScreen"]))
+    return rows, findings
 
 
 # ---------- checks
@@ -243,6 +317,10 @@ def check_screen(inv, tokens, budget):
     return rows, findings
 
 
+def unbudgeted(rows):
+    return [metric for metric, budget, _ in rows if budget is None]
+
+
 def share_table(inv, tokens):
     lines = ["| Background colour | Token | Share of area |", "|---|---|---|"]
     for e in inv["colour"]["areaShare"][:8]:
@@ -255,6 +333,9 @@ def table(title, rows):
     out = [f"### {title}", "", "| Metric | Budget | Found | Status |", "|---|---|---|---|"]
     over = False
     for metric, budget, found in rows:
+        if budget is None:  # a count with no budget yet: shown, never failed
+            out.append(f"| {metric} | none set | {found} | reported |")
+            continue
         ok = found <= budget
         over |= not ok
         out.append(f"| {metric} | {budget} | {found} | {'ok' if ok else 'over'} |")
@@ -266,6 +347,7 @@ def main():
     ap.add_argument("design", help="DESIGN.md, or none to check the counts against the budgets only")
     ap.add_argument("inventories", type=Path, nargs="*")
     ap.add_argument("--platform", choices=BUDGETS, required=True)
+    ap.add_argument("--mode", choices=["doing", "selling"], help="which word budget these screens answer to")
     a = ap.parse_args()
     budget = BUDGETS[a.platform]
     failed = False
@@ -273,7 +355,8 @@ def main():
         tokens = Tokens({})
         print(f"No DESIGN.md: counts are checked against the {a.platform} budgets only.")
     else:
-        tokens = Tokens(frontmatter(Path(a.design).read_text()))
+        design = Path(a.design).read_text()
+        tokens = Tokens(frontmatter(design), design)
         rows, findings = check_tokens(tokens, budget)
         text, over = table(f"Tokens in {Path(a.design).name} ({a.platform})", rows)
         print(text)
@@ -283,6 +366,8 @@ def main():
     for path in a.inventories:
         inv = json.loads(path.read_text())
         rows, findings = check_screen(inv, tokens, budget)
+        more_rows, more_findings = check_content(inv, tokens, a.mode)
+        rows, findings = rows + more_rows, findings + more_findings
         where = inv.get("url", "") if inv.get("source") == "code" else f"{inv.get('url', '')} at {inv['viewport']['w']}px"
         text, over = table(f"{path.name}: {where}", rows)
         print("\n" + text + "\n")
@@ -293,6 +378,9 @@ def main():
             print("\nFindings:")
             for f in findings:
                 print(f"- {f}")
+        for metric in unbudgeted(rows):
+            print(f"\nNo budget for \"{metric}\": measure the pattern reference's screen and write "
+                  f"\"Word budget ({a.mode or 'doing or selling'}): <count>\" in DESIGN.md, then pass --mode.")
     sys.exit(1 if failed else 0)
 
 

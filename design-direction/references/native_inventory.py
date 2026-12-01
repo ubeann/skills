@@ -8,6 +8,10 @@ budgets alone: `drift.py none screen-*.json --platform desktop`). Pass the files
 screen to measure that screen, or a whole source folder to measure the system. Each value lists
 up to three `file:line` samples.
 
+It also counts the words in the strings the code shows (`Text("...")`, `Label`, `Button`, titles) and
+the buttons marked prominent (`.borderedProminent`, a default-action shortcut, a filled UIKit button,
+plus the project's own primary button as `--primary 'PrimaryButton\('`), for drift.py's content counts.
+
 Only literals count: `.font(.system(size: 13))` is a size, `.font(Metrics.body)` is a token and is
 skipped. A literal inside the token file itself is the token's definition, so leave that file out
 or pass it with --tokens to skip it. Standard library only.
@@ -53,6 +57,10 @@ HEX = re.compile(r"(?:Color|NSColor|UIColor)\(\s*hex:\s*\"?#?([0-9a-fA-F]{6})")
 TEXT_HINT = re.compile(r"foreground|textColor|tint", re.I)
 BORDER_HINT = re.compile(r"stroke|border", re.I)
 SHADOW = re.compile(r"\.shadow\(([^)]*\b(?:radius|x|y):\s*\d[^)]*)\)|shadowRadius\s*=\s*" + NUM)
+SHOWN = re.compile(r'(?:\b(?:Text|Label|Button|Toggle|Link|Section|Picker|Menu|TextField|SecureField)'
+                   r'|\.navigationTitle|\.alert|\.confirmationDialog)\(\s*"((?:[^"\\]|\\.)*)"')
+PROMINENT = re.compile(r"\.buttonStyle\(\s*\.borderedProminent\s*\)|\.keyboardShortcut\(\s*\.defaultAction\s*\)"
+                       r"|Configuration\.(?:filled|borderedProminent)\(\)|keyEquivalent\s*=\s*\"\\r\"")
 SKIP_DIRS = {".build", "build", "DerivedData", "Pods", "Carthage", ".git", "Tests"}
 
 
@@ -81,8 +89,11 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("roots", nargs="+")
     ap.add_argument("--tokens", action="append", default=[], help="token file to leave out (repeatable)")
+    ap.add_argument("--primary", help="regex for the project's own primary button, counted with the prominent ones")
     ap.add_argument("--out", help="write the JSON here (default: stdout)")
     a = ap.parse_args()
+    own_primary = re.compile(a.primary) if a.primary else None
+    words, prominent = 0, []
     skip = {Path(t).resolve() for t in a.tokens}
 
     maps = {k: {} for k in ("sizes", "weights", "families", "spacing", "radius", "shadow", "text", "background", "border")}
@@ -132,6 +143,10 @@ def main():
                 add(group, colour(m, "white"), where)
             for m in HEX.finditer(code):
                 add(group, colour(m, "hex"), where)
+            for s in SHOWN.findall(code):
+                words += len(re.sub(r"\\\([^)]*\)", "value", s).split())
+            if PROMINENT.search(code) or (own_primary and own_primary.search(code)):
+                prominent.append({"background": "prominent", "y": 0, "sample": where})
             for m in SHADOW.finditer(code):
                 add("shadow", re.sub(r"\s+", " ", (m.group(1) or f"radius: {m.group(2)}").strip()), where)
 
@@ -150,6 +165,7 @@ def main():
         "radius": sorted_("radius"),
         "shadow": sorted_("shadow"),
         "roles": {},
+        "content": {"words": {"total": words, "densestScreen": words}, "filledActions": prominent, "repeats": []},
     }
     text = json.dumps(out, indent=2)
     if a.out:
@@ -157,7 +173,7 @@ def main():
         c = out["counts"]
         print(f"{len(files)} files: {c['sizes']} font sizes, {c['weights']} weights, {c['families']} families, "
               f"{c['spacing']} spacing values, {c['radius']} radii, {c['text'] + c['background'] + c['border']} literal colours, "
-              f"{c['shadow']} shadows -> {a.out}")
+              f"{c['shadow']} shadows, {words} shown words, {len(prominent)} prominent buttons -> {a.out}")
     else:
         print(text)
 
