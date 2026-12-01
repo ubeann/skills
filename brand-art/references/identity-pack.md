@@ -56,6 +56,14 @@ art/<name>/
 
 `review.json` beside the pack holds the verdicts: `check.py --record`, `compose_check.py --record` and `art-critique`'s `record` each write theirs, pinned to the file's hash. Commit it with the art.
 
+A **derived** file is a cut of one reviewed master: a resize, crop, pad, mask or format change, with no pixel redrawn or recoloured (an icon's size set, a trimmed cut-out, a store icon). It takes its verdicts from the master, for as long as neither file changes:
+
+```sh
+python3 <skill-dir>/references/check.py --derived art/<name>/review.json --from art/<name>/out/icon/icon-1024.png art/<name>/out/icon/sizes/*.png
+```
+
+A dark or tinted version, a recolour, a drawing simplified for small sizes and a vector traced from the master are new images: each is reviewed as itself. Run the command again after every export, since a re-cut file has a new hash.
+
 ## Mascot
 
 1. **Hero**: one front-facing, full-body image in a neutral pose on a plain light background, made from the seed. Before the owner approves it, show it in two of the places it will live, at their real size (the app icon at 29 px, an empty state on the product's background): a character drawn for a white artboard over-details and blurs where it is used. The owner approves it before anything else is generated.
