@@ -49,6 +49,26 @@ For each row of the beat sheet, open the frames around its start and its end and
 
 Agents miss single-frame faults that a person sees at once, so open the frames around every end state rather than sampling ([video at 19:31](https://www.youtube.com/watch?v=f-Ar8mwm3kQ&t=1171s)).
 
+## Keyframe sheet
+
+One image of the whole sequence that the owner can draw on. Each beat is a row with its number in the margin, its built frame at the start and at the end, and the reference clip's frame for the same moment beside each one:
+
+```sh
+python3 <skill-dir>/references/keyframe_sheet.py sheet beats.json --built <recording or seek folder> --ref <reference clip> --out <capture-dir>/keyframes.png
+```
+
+`beats.json` is the beat sheet's rows as data, with each beat's `ref_start` and `ref_end` taken from the readings of step 5; the script's `--help` has the format. The reference clip is the `clip.*` file `video-context` left in its folder. A sequence with no reference clip drops `--ref` and shows the built frames alone.
+
+Compare each built frame with the reference frame beside it, for the grammar only: how far the move has travelled by this moment, what has entered, where the weight sits. A difference is a finding against its beat, the same as a failed check above.
+
+Show the sheet in chat and tell the owner the pen colour the script printed. It picks the one of red, blue and green that the frames use least, because a red mark on pink art cannot be found again ([guide](https://www.agentiquette.dev/animating)). When the owner pastes a marked copy back:
+
+```sh
+python3 <skill-dir>/references/keyframe_sheet.py marks <capture-dir>/keyframes.png <marked copy>
+```
+
+It prints one line per mark with its beat and frame. Open the marked copy at each one, read the arrow or note, and write a finding row for it: the beat, what the mark asks for, the fix. When the copy is a crop, the script says so; read it by eye from the beat numbers in the margin.
+
 ## Craft bar
 
 Apply `review-animations`' ten standards to the changed motion code. That skill is user-invoked, so read its file instead of calling it: `~/.agents/skills/review-animations/SKILL.md`, and its `STANDARDS.md` when a finding needs a value. The project's tokens and decision records win where the two disagree.
@@ -109,4 +129,5 @@ Render in chat:
 1. Per sequence: | Beat | Planned | Seen | Status |, then the rubric scores by round.
 2. The drift table: | Metric | Budget | Found | Status |.
 3. Findings: | File:line | Seen | Fix |, most severe first.
-4. The capture folders, so the owner can open the frames.
+4. The keyframe sheet, and the pen colour to mark it in.
+5. The capture folders, so the owner can open the frames.

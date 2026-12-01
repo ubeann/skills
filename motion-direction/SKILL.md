@@ -63,11 +63,11 @@ Done when the sequence plays on its target from a real trigger, and the builder'
 
 ### 7. Watch and measure
 
-Record every sequence and read the frames as `references/review.md` describes. Check each beat against the sheet: it starts at its time, lands on its end state, and nothing clips, jumps or shifts layout. Play it again with reduced motion on. Rerun the inventory for drift and apply `review-animations`' standards to the changed code. Score each sequence on the review rubric and fix the lowest score first, for at most three rounds; then the owner watches it at native size on their own device.
+Record every sequence and read the frames as `references/review.md` describes. Check each beat against the sheet: it starts at its time, lands on its end state, and nothing clips, jumps or shifts layout. Play it again with reduced motion on. Build the keyframe sheet with `references/keyframe_sheet.py` (the review file has the commands): every beat's built frames with the reference clip's beside them, as one image the owner can mark. Rerun the inventory for drift and apply `review-animations`' standards to the changed code. Score each sequence on the review rubric and fix the lowest score first, for at most three rounds; then the owner watches it at native size on their own device.
 
-Render the result in chat: one table per sequence (beat, planned, seen, status), the drift table from the inventory, then the findings, each with file and line, what was seen and the fix.
+Render the result in chat: one table per sequence (beat, planned, seen, status), the drift table from the inventory, the findings, each with file and line, what was seen and the fix, then the keyframe sheet.
 
-Done when every beat has a seen status, every off-scale literal and flag is a finding or a recorded exception, and the owner has watched every sequence.
+Done when every beat has a seen status, every off-scale literal and flag is a finding or a recorded exception, the owner has seen the keyframe sheet and watched every sequence, and every mark on a sheet the owner returned is a finding with its beat.
 
 ## Working habits
 
