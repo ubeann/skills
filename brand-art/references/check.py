@@ -35,6 +35,10 @@ A derived file is a resize, crop, pad, mask or format change of one reviewed mas
 redrawn or recoloured (an icon's size set, a trimmed cut-out). Recorded with --derived, it takes each
 verdict it lacks from its master, for as long as neither file changes. A recolour, a dark version or a
 simplified small-size drawing is a new image and needs its own review.
+
+A finished pack also names its benchmark, the pieces art-critique measures the finish against:
+  "benchmark": [{"ref": "<moodboard card id>", "url": "https://...", "bar": "what it is the bar for"}]
+Three to five of them. --pack fails a pack without one.
 Needs Pillow and numpy.
 """
 import argparse
@@ -68,6 +72,7 @@ DEFAULT_CHECKS = {
 }
 FAMILIES = {"mascot", "set", "scene", "icon"}
 ROLES = ("dominant", "secondary", "accent", "neutral")
+BENCHMARK = (3, 5)  # how many pieces a benchmark holds
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 WORK = 160  # working size in px for the colour and shape metrics
 
@@ -280,6 +285,19 @@ def read_pack(path):
             errors.append(f"character brief {brief} is not approved: its first line must read 'Status: approved ...'")
     if pack.get("family") in ("set", "scene") and not pack.get("prompt_suffix"):
         incomplete.append("a set or scene pack needs prompt_suffix")
+    bench = pack.get("benchmark")
+    lo, hi = BENCHMARK
+    if not bench:
+        incomplete.append(f"a pack needs benchmark: {lo} to {hi} professional pieces the owner approved as the bar, "
+                          "each a moodboard card (brand-art step 2)")
+    elif not isinstance(bench, list) or not lo <= len(bench) <= hi:
+        errors.append(f"benchmark needs {lo} to {hi} pieces in a list; it holds {len(bench) if isinstance(bench, list) else 'no list'}")
+    else:
+        for i, b in enumerate(bench, 1):
+            if not isinstance(b, dict) or not all(str(b.get(k) or "").strip() for k in ("ref", "url", "bar")):
+                errors.append(f"benchmark piece {i} needs ref (its moodboard card), url, and bar (what it is the bar for)")
+            elif not re.match(r"https?://", b["url"]):
+                errors.append(f"benchmark piece {i}: url {b['url']!r} is not a link")
     checks = {**DEFAULT_CHECKS, **pack.get("checks", {})}
     return pack, base, checks, errors, incomplete
 
