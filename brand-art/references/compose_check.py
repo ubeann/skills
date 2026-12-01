@@ -231,6 +231,17 @@ def sheet(rows, out):
     s.save(out)
 
 
+def content_sha(path):
+    """First 16 hex of the sha256 of the file's content. A Git LFS pointer names that hash itself,
+    so a checkout without LFS answers the same and the gate downloads nothing."""
+    data = Path(path).read_bytes()
+    if len(data) < 1024 and data.startswith(b"version https://git-lfs.github.com/spec/v1"):
+        for line in data.decode("ascii", "replace").splitlines():
+            if line.startswith("oid sha256:"):
+                return line[len("oid sha256:"):].strip()[:16]
+    return hashlib.sha256(data).hexdigest()[:16]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("layouts", nargs="+")
@@ -279,7 +290,7 @@ def record(review, rows):
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     for r, _ in rows:
         key = Path(os.path.relpath(Path(r["path"]).resolve(), review.parent.resolve())).as_posix()
-        digest = hashlib.sha256(Path(r["path"]).read_bytes()).hexdigest()[:16]
+        digest = content_sha(r["path"])
         e = data.get(key, {})
         if e.get("sha") != digest:
             e = {"sha": digest}  # a changed file loses every earlier verdict

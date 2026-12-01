@@ -18,7 +18,7 @@ Collect, by path:
 - **The art**: every file to judge, at full resolution, and for a composed target its parts (the scene inside a card).
 - **The art bible and hero**: `art/<name>/README.md`, `pack.json` and its hero when the art came from `brand-art`. Without a bible, ask the owner for the three words the art should be and the one thing it must never be, and judge against those.
 - **The character brief**: `art/<name>/character.md` and `art/<name>/rivals/`, when a mascot's hero candidate or anatomy pick is judged.
-- **The benchmark**: the three to five professional pieces the README lists as the bar, as moodboard folders (`$MOODBOARD_DIR/<id>/`). Without one, judge the six axes and say the premium comparison was skipped; offer to build a benchmark with `moodboard`.
+- **The benchmark**: the three to five professional pieces the owner approved as the bar, as moodboard folders (`$MOODBOARD_DIR/<ref>/`). Art with a pack lists them in `pack.json` `benchmark`; other art lists them in its README. Without one, judge the six axes, open the report with the line that the premium comparison was skipped, and offer to build a benchmark with `moodboard`.
 - **The placements**: where each file ships and at what size (a README card at 260 px, a social preview at 600 px), and on which grounds.
 
 When another skill or the maker asks for the critique, run it in a fresh subagent and hand it only these paths and the question. A brief that carries the maker's notes ("the world now matches the character") hands over the verdict it should be testing.
@@ -67,7 +67,7 @@ Done when `tally` prints a ranking, every tie it lists is reported as a tie, and
 
 ### 5. Benchmark
 
-When there is a benchmark and the question is whether the art is premium, how to level it up, or this is a final pass before shipping:
+When there is a benchmark and the art is a hero candidate or a file that ships, or the question is whether the art is premium or how to level it up:
 
 ```sh
 python3 <skill-dir>/references/critique_sheet.py bench <image> --refs <benchmark images> --out <scratch>/bench-<name>.png
