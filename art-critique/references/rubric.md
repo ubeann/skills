@@ -107,7 +107,7 @@ A missed Form read or a failed Swap is **critical**: more polish will not fix it
 
 ## Premium: the benchmark comparison
 
-"Better" is only answerable against something. The benchmark is three to five professional pieces the owner approved as the bar, listed in the art's README with what each is the bar for. Put the image beside each one (`critique_sheet.py bench`) and, per axis, write where ours falls short in one sentence and the one change that closes it:
+"Better" is only answerable against something. The benchmark is three to five professional pieces the owner approved as the bar, each with what it is the bar for: `pack.json` `benchmark` for art with a pack (`brand-art`'s art bible, field 13), the art's README otherwise. Put the image beside each one (`critique_sheet.py bench`) and, per axis, write where ours falls short in one sentence and the one change that closes it:
 
 | Axis | Benchmark | Gap | Change |
 |---|---|---|---|

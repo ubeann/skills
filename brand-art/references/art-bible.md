@@ -96,6 +96,21 @@ When one character wears a costume per job, or several characters form a cast:
 - **Guess test**: show each costume without its label; the job is named from it, and an item that names another job comes out ([video at 6:31](https://www.youtube.com/watch?v=bXcMQbmJuQw&t=391s)).
 - **Review as a lineup**: the whole cast side by side at one scale, so two costumes with the same silhouette show ([video at 16:30](https://www.youtube.com/watch?v=rm0wi0afoKM&t=990s)).
 
+## 13. Benchmark
+
+Three to five professional pieces the owner approved as the bar, each a moodboard card, each with the one thing it is the bar for:
+
+| Piece | Moodboard card | The bar for |
+|---|---|---|
+| a language app's owl icon | `x-<author>-<id>` | icon finish: two or three tones per shape, shapes parted by light with no outline, a lit ground behind the face |
+| a studio's night-market scene | `pinterest-<id>` | scene light: one warm source, every shadow in one cool colour |
+
+- **Any category.** The rivals in `rivals/` are the product's own category and show what to differ from. The benchmark is the best work anywhere and shows how well the art must be made.
+- **One or more per target kind**: an icon for an icon, a scene for a scene, a character sheet for a mascot.
+- **Craft, never look.** A piece lends its level of finish. Its style stays its author's, by the rules of field 11.
+
+Copy the table into `pack.json` `benchmark` (`references/identity-pack.md`), where `art-critique` reads it at every gate. In one product's icon work no benchmark was listed: the icon passed its rivals lineup three times, then the owner set it beside the best icons on their phone, found the finish flat, and three more icon rounds followed.
+
 ## Worked example: the handbook set
 
 Its custom style (built from three crops of another designer's posters) gave all 13 images one grain and one sky. That was the only locked field. What drifted:

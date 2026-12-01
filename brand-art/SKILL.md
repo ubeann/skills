@@ -28,9 +28,11 @@ Done when the family, every target with size and format, each vendor's credit ba
 
 Fill every field of `references/art-bible.md` into `art/<name>/README.md`. References arrive from the `moodboard` skill with one job each. A single bare link gets its job here; a batch, or a second link in the same session, goes through moodboard's fetch and breakdown first, so the references are read as one board. A technique flagged as a trend enters as one ingredient, never the whole style.
 
+Field 13 is the **benchmark**: the three to five professional pieces the owner approved as the bar. `art-critique` measures every hero and shipped file against it, so it is fetched through `moodboard` and approved before the hero is drawn.
+
 When the style fields (line, rendering, light, palette, texture) are undecided, when the owner wants to change them, or when a world or scene family needs a style the bible lacks, run the style round in `references/style-round.md` first: the owner's own character drawn in three or four researched directions, identity locked and style varied, and the pick fills those fields. It needs a subject, so it can follow step 3's seed or thumbnail round.
 
-Done when every field has a value, the style fields came from an owner's pick of drawn frames rather than from a reference alone, each adjective names a visible consequence, the palette has dominant, secondary and accent roles in hex, and the subject vocabulary names an owned metaphor for every subject the targets need.
+Done when every field has a value, the style fields came from an owner's pick of drawn frames rather than from a reference alone, each adjective names a visible consequence, the palette has dominant, secondary and accent roles in hex, the subject vocabulary names an owned metaphor for every subject the targets need, and the benchmark table has three to five pieces the owner approved, one or more per target kind.
 
 ### 3. Get the original seed
 
@@ -87,7 +89,7 @@ Done when `references/compose.md`'s criterion holds for every composed target an
 
 ### 9. Hand over
 
-Build the handover sheet and file table in `references/identity-pack.md` (Handover). An icon also passes the lineup tests in that file's Icon section before handover. List every shipped file in `pack.json` `targets`, then run the gate:
+Build the handover sheet and file table in `references/identity-pack.md` (Handover). An icon also passes the lineup tests in that file's Icon section before handover. List every shipped file in `pack.json` `targets`, record each file cut from a reviewed master as derived (that file's `review.json` paragraph has the command and what counts as a cut), then run the gate:
 
 ```sh
 python3 <skill-dir>/references/check.py --handover art/<name>
@@ -95,7 +97,11 @@ python3 <skill-dir>/references/check.py --handover art/<name>
 
 It fails any target without a current passing verdict in `review.json`: `check.py` for every image, `compose_check.py` for every layout, `art-critique` for everything a viewer sees. A file changed after its review counts as unreviewed. In the cast pilot, rounds 5 to 7 shipped 20 images with no check run at all; the gate makes that a red build.
 
-Done when the Handover section's criterion holds, an icon's lineup tests pass, and `check.py --handover` exits 0.
+A gate holds only where it runs on every push. When the product repo has no `.github/workflows/art-gate.yml`, copy `references/art-gate.yml` there and commit it with the art. In one product's icon work the gate ran nowhere: an icon corrected after its critique was approved and pushed four times, and the gate read 126 problems when it was finally run.
+
+When the owner asks to commit or push while the gate is red, lead the reply with its problem count and the open findings. The way through a finding the owner accepts is `waived` with their reason in `review.json`.
+
+Done when the Handover section's criterion holds, an icon's lineup tests pass, `check.py --handover` exits 0, and the product repo's workflow runs the gate.
 
 ## Working habits
 

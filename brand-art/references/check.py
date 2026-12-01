@@ -7,6 +7,8 @@
   check.py --lineup lineup.png icon.png rivals/*.png   the icon among its category at home-screen sizes
   check.py art/<name>/pack.json raw/*.png --record art/<name>/review.json   also record each verdict
   check.py --handover art/<name>                       the gate: every shipped target reviewed and current
+  check.py --derived art/<name>/review.json --from out/icon-1024.png out/sizes/*.png
+                                                       record files cut from a reviewed master
 
 Per image it measures:
   palette   share of coloured pixels within reach of a palette colour
@@ -28,6 +30,16 @@ The handover gate reads the targets pack.json lists by kind, as globs relative t
 Verdicts live in review.json beside the pack, written by --record here, by compose_check.py --record
 and by art-critique's critique_sheet.py record, each pinned to the file's hash: a file changed after its
 review fails until it is reviewed again. pass and waived count; waived needs its reason in the note.
+The gate reads a Git LFS pointer's hash in place of the file's, so it runs on a checkout without LFS.
+
+A derived file is a resize, crop, pad, mask or format change of one reviewed master, with no pixel
+redrawn or recoloured (an icon's size set, a trimmed cut-out). Recorded with --derived, it takes each
+verdict it lacks from its master, for as long as neither file changes. A recolour, a dark version or a
+simplified small-size drawing is a new image and needs its own review.
+
+A finished pack also names its benchmark, the pieces art-critique measures the finish against:
+  "benchmark": [{"ref": "<moodboard card id>", "url": "https://...", "bar": "what it is the bar for"}]
+Three to five of them. --pack fails a pack without one.
 Needs Pillow and numpy.
 """
 import argparse
@@ -61,6 +73,7 @@ DEFAULT_CHECKS = {
 }
 FAMILIES = {"mascot", "set", "scene", "icon"}
 ROLES = ("dominant", "secondary", "accent", "neutral")
+BENCHMARK = (3, 5)  # how many pieces a benchmark holds
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 WORK = 160  # working size in px for the colour and shape metrics
 
@@ -273,6 +286,19 @@ def read_pack(path):
             errors.append(f"character brief {brief} is not approved: its first line must read 'Status: approved ...'")
     if pack.get("family") in ("set", "scene") and not pack.get("prompt_suffix"):
         incomplete.append("a set or scene pack needs prompt_suffix")
+    bench = pack.get("benchmark")
+    lo, hi = BENCHMARK
+    if not bench:
+        incomplete.append(f"a pack needs benchmark: {lo} to {hi} professional pieces the owner approved as the bar, "
+                          "each a moodboard card (brand-art step 2)")
+    elif not isinstance(bench, list) or not lo <= len(bench) <= hi:
+        errors.append(f"benchmark needs {lo} to {hi} pieces in a list; it holds {len(bench) if isinstance(bench, list) else 'no list'}")
+    else:
+        for i, b in enumerate(bench, 1):
+            if not isinstance(b, dict) or not all(str(b.get(k) or "").strip() for k in ("ref", "url", "bar")):
+                errors.append(f"benchmark piece {i} needs ref (its moodboard card), url, and bar (what it is the bar for)")
+            elif not re.match(r"https?://", b["url"]):
+                errors.append(f"benchmark piece {i}: url {b['url']!r} is not a link")
     checks = {**DEFAULT_CHECKS, **pack.get("checks", {})}
     return pack, base, checks, errors, incomplete
 
@@ -336,7 +362,14 @@ NEEDS = {"source": ("check",), "image": ("check", "critique"), "layout": ("compo
 
 
 def digest(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()[:16]
+    """First 16 hex of the sha256 of the file's content. A Git LFS pointer names that hash itself,
+    so a checkout without LFS answers the same and the gate downloads nothing."""
+    data = Path(path).read_bytes()
+    if len(data) < 1024 and data.startswith(b"version https://git-lfs.github.com/spec/v1"):
+        for line in data.decode("ascii", "replace").splitlines():
+            if line.startswith("oid sha256:"):
+                return line[len("oid sha256:"):].strip()[:16]
+    return hashlib.sha256(data).hexdigest()[:16]
 
 
 def review_key(review, path):
@@ -358,6 +391,44 @@ def record(review, rows, pack_path):
     review.write_text(json.dumps(data, indent=1, sort_keys=True) + "\n")
 
 
+def derive(review, master, files):
+    """Record files as cut from one reviewed master. Refuses the whole batch when any file could
+    not be a cut of it, so a partly recorded set never looks finished."""
+    review, master = Path(review), Path(master)
+    if not master.is_file():
+        sys.exit(f"{master}: no such master")
+    data = json.loads(review.read_text()) if review.exists() else {}
+    mkey = review_key(review, master)
+    if data.get(mkey, {}).get("derived"):
+        sys.exit(f"{mkey} is itself derived from {data[mkey]['derived']['from']}: name that file as the master")
+    mw, mh = Image.open(master).size
+    refused = []
+    for f in files:
+        if Path(f).resolve() == master.resolve():
+            refused.append(f"{f}: is the master")
+            continue
+        try:
+            w, h = Image.open(f).size
+        except Exception:
+            refused.append(f"{f}: not a raster image; a vector or a config file is not a cut of the master")
+            continue
+        if w > mw or h > mh:
+            refused.append(f"{f}: {w}x{h} is larger than the master's {mw}x{mh}; an upscale or a new drawing needs its own review")
+    if refused:
+        sys.exit("nothing recorded:\n" + "\n".join(f"- {r}" for r in refused))
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    msha = digest(master)
+    for f in files:
+        key, d = review_key(review, f), digest(f)
+        e = data.get(key, {})
+        if e.get("sha") != d:
+            e = {"sha": d}
+        e["derived"] = {"from": mkey, "from_sha": msha, "t": now}
+        data[key] = e
+    review.write_text(json.dumps(data, indent=1, sort_keys=True) + "\n")
+    print(f"{len(files)} files recorded as derived from {mkey} in {review}")
+
+
 def handover(folder):
     folder = Path(folder)
     pack_path, review_path = folder / "pack.json", folder / "review.json"
@@ -371,32 +442,55 @@ def handover(folder):
         problems.append("pack.json lists no targets: name the files that ship, by kind (source, image, layout)")
     print("| file | kind | " + " | ".join(("check", "compose", "critique")) + " | status |")
     print("|---|---|---|---|---|---|")
-    count = 0
+    count, waits = 0, {}  # waits: master -> (derived files, the verdicts the master lacks)
     for kind, patterns in targets.items():
         if kind not in NEEDS:
             problems.append(f"target kind {kind!r} is not one of {sorted(NEEDS)}")
             continue
         for pat in patterns:
-            files = sorted(glob.glob(str(base / pat)))
+            files = sorted(f for f in glob.glob(str(base / pat), recursive=True) if os.path.isfile(f))
             if not files:
                 problems.append(f"{kind} {pat}: matches no file")
             for f in files:
                 count += 1
                 key = review_key(review_path, f)
                 e = review.get(key, {})
-                cells, bad = {}, []
+                cells, bad, waiting = {}, [], False
+                d, master = e.get("derived"), None
+                if d:
+                    mfile = review_path.parent / d["from"]
+                    if not mfile.is_file():
+                        bad.append(f"its master {d['from']} is gone")
+                    elif digest(mfile) != d.get("from_sha"):
+                        bad.append(f"its master {d['from']} changed after it was derived: cut it again and record it")
+                    else:  # a master's verdicts count only while they are current
+                        master = review.get(d["from"], {})
+                        master = master if master.get("sha") == d["from_sha"] else {}
                 for section in ("check", "compose", "critique"):
                     st = e.get(section, {}).get("status")
                     cells[section] = st or "-"
-                    if section in NEEDS[kind] and st not in ("pass", "waived"):
+                    if section not in NEEDS[kind] or st in ("pass", "waived"):
+                        continue
+                    if master is not None:
+                        mst = master.get(section, {}).get("status")
+                        cells[section] = f"{mst or 'missing'} (master)"
+                        if mst not in ("pass", "waived"):
+                            files_, why = waits.setdefault(d["from"], (set(), set()))
+                            files_.add(key)
+                            why.add(f"{section} {mst or 'missing'}")
+                            waiting = True
+                    elif not d:  # a broken link to a master is already its one problem
                         bad.append(f"{section} {st or 'missing'}")
                 if e and e.get("sha") != digest(f):
-                    bad = ["changed since its review"]
+                    bad, waiting = ["changed since its review"], False
                     cells = {k: "stale" for k in cells}
                 for b in bad:
                     problems.append(f"{key}: {b}")
                 print(f"| {key} | {kind} | {cells['check']} | {cells['compose']} | {cells['critique']} | "
-                      f"{'fail' if bad else 'pass'} |")
+                      f"{'fail' if bad or waiting else 'pass'} |")
+    for m, (files_, why) in sorted(waits.items()):
+        n = len(files_)
+        problems.append(f"{m}: {n} derived file{'s wait' if n > 1 else ' waits'} on its review ({', '.join(sorted(why))})")
     for n in incomplete:
         print(f"note: pack not finished: {n}")
     waived = [f"{k}: {s} waived: {v[s].get('note', '')}" for k, v in review.items()
@@ -419,10 +513,19 @@ def main():
     ap.add_argument("--lineup", help="write a lineup: the first image is the icon, the rest its category's icons")
     ap.add_argument("--record", help="write each image's verdict into this review.json")
     ap.add_argument("--handover", help="the gate: check every target in this art folder's pack.json against review.json")
+    ap.add_argument("--derived", metavar="REVIEW", help="record the images as cut from --from in this review.json")
+    ap.add_argument("--from", dest="master", help="the reviewed master the --derived images were cut from")
     args = ap.parse_args()
 
     if args.handover:
         handover(args.handover)
+
+    if args.derived:
+        files = ([args.pack_or_flag] if args.pack_or_flag else []) + args.images
+        if not args.master or not files:
+            ap.error("--derived needs --from <master> and at least one file cut from it")
+        derive(args.derived, args.master, files)
+        sys.exit(0)
 
     if args.lineup:
         icons = [args.pack_or_flag] + args.images if args.pack_or_flag else args.images
