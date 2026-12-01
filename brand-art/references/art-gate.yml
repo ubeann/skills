@@ -11,9 +11,7 @@ jobs:
   handover:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          lfs: true  # review.json pins each file's hash, and an LFS pointer file fails every one
+      - uses: actions/checkout@v4  # no LFS download: the gate reads each pointer's hash
       - uses: actions/checkout@v4
         with:
           repository: ubeann/skills

@@ -30,6 +30,7 @@ The handover gate reads the targets pack.json lists by kind, as globs relative t
 Verdicts live in review.json beside the pack, written by --record here, by compose_check.py --record
 and by art-critique's critique_sheet.py record, each pinned to the file's hash: a file changed after its
 review fails until it is reviewed again. pass and waived count; waived needs its reason in the note.
+The gate reads a Git LFS pointer's hash in place of the file's, so it runs on a checkout without LFS.
 
 A derived file is a resize, crop, pad, mask or format change of one reviewed master, with no pixel
 redrawn or recoloured (an icon's size set, a trimmed cut-out). Recorded with --derived, it takes each
@@ -361,7 +362,14 @@ NEEDS = {"source": ("check",), "image": ("check", "critique"), "layout": ("compo
 
 
 def digest(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()[:16]
+    """First 16 hex of the sha256 of the file's content. A Git LFS pointer names that hash itself,
+    so a checkout without LFS answers the same and the gate downloads nothing."""
+    data = Path(path).read_bytes()
+    if len(data) < 1024 and data.startswith(b"version https://git-lfs.github.com/spec/v1"):
+        for line in data.decode("ascii", "replace").splitlines():
+            if line.startswith("oid sha256:"):
+                return line[len("oid sha256:"):].strip()[:16]
+    return hashlib.sha256(data).hexdigest()[:16]
 
 
 def review_key(review, path):
