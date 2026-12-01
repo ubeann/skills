@@ -8,6 +8,7 @@ What the builder receives, whether it is you, a subagent, `impeccable`, the Rive
 Build <sequence> exactly as the beat sheet says, in <runtime>.
 Every duration, delay and easing is a token from <token file>; no literals.
 Each beat ends on the end state in its row. Stateful pieces return to rest.
+A part in the coupling table moves by its row: its leader's travel times its share, late by its lag.
 Implement the interruption and reduced-motion rows as written.
 When you deviate on purpose, keep going, and list each deviation:
 | Beat | What the sheet says | What you built | Why |
@@ -61,6 +62,26 @@ For anything with states: a Rive character, a toggle with a drawn icon, a multi-
 ```
 
 Every row except `rest` names `rest` (directly or through another row) in "Returns to". A state that cannot get back to rest is the bug to fix before any motion is built.
+
+## Coupling table
+
+For any piece built from parts that move: a rigged mascot, an icon with parts. A model moves the part it was asked to move and leaves its neighbours where they were. Asked for eyes that track an object, it keeps the head and the glasses still, where a person would turn all three by different amounts ([guide](https://www.agentiquette.dev/animating)). The table writes each relation as numbers, so the builder enforces it and the review measures it.
+
+```markdown
+| Leader | Follower | Share of the leader's travel | Lag | Limit | At rest |
+|---|---|---|---|---|---|
+| look target | pupils | point at it | none | 2 px inside the eye's rim | centred |
+| pupils | head | 30%, same direction | --delay-follow | 8° of turn | upright |
+| head | glasses | 115%: they sit in front of the face | none | the bridge stays on the nose | seated on the nose |
+| head | ears | 100%, then 6° of swing past it | 2 × --delay-follow | 10° | as the hero draws them |
+| body | tail | 50%, the opposite way | 2 × --delay-follow | 12° | as the hero draws it |
+```
+
+- **Every attached part has a row.** A part that is attached to a leader, or looks with it, names that leader, a share and a lag. A part with no row is rigid to its parent and moves exactly as the parent does.
+- **One leader starts each chain**: an input (the look target, the pointer) or a state's own motion. A chain runs one way; no follower leads its own leader.
+- **Shares shrink and lags grow down the chain.** The eyes arrive first, the head after them, what the head wears last. Each lag is a delay token from step 3.
+- **Limit** is where the follower stops however far its leader goes. **At rest** is its place when the leader is at rest, and the state table's `rest` shows exactly that.
+- **Part names come from the rig**: the rows of `rig/rig.md` in `brand-art`'s rig pack, so each row names a file or group the builder can find. A row that needs a part the rig lacks (pupils cut apart from the eyes) sends the art back to `brand-art` before the build.
 
 ## Video
 

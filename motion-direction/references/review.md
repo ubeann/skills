@@ -43,6 +43,7 @@ For each row of the beat sheet, open the frames around its start and its end and
 | Jumps | no frame where the element skips position, blinks out or flashes unstyled |
 | Layout shift | nothing outside the beat's element moves |
 | Rest | a stateful piece reaches rest after every reaction |
+| Coupling | in the frame where a leader is at its extreme, each follower sits at its share of that travel and inside its limit; in a `rest` frame every part is at its "At rest" value. Measure the leader's and each follower's distance from rest in that one frame, in px or degrees |
 | Reduced motion | the reduced capture shows the row's reduced-motion behaviour |
 | Sound | a row with a sound hits one frame after its picture: `npx hyperframes audio <render> --json` lists where each sound hits, so compare it with the beat grid. Frames carry no sound, so this is the only check that hears |
 

@@ -49,11 +49,11 @@ Done when every job has exactly one runtime with its cost written beside it, and
 
 ### 5. Storyboard every sequence as a beat sheet
 
-Write one beat sheet per sequence with the templates in `references/beat-sheet.md`: the trigger, then one row per beat (start, duration token, element, from and to, the technique's name, easing token, sound), then the interruption and reduced-motion rows. A stateful piece also gets a state table in which every state returns to **rest**. A video also gets its shot list and beat grid. When a reference clip shows the feel, read its **grammar** from frames (the template's recipe) and take that, never its content.
+Write one beat sheet per sequence with the templates in `references/beat-sheet.md`: the trigger, then one row per beat (start, duration token, element, from and to, the technique's name, easing token, sound), then the interruption and reduced-motion rows. A stateful piece also gets a state table in which every state returns to **rest**. A piece built from parts also gets a **coupling table**: which part leads, which parts follow, by what share and how late. A video also gets its shot list and beat grid. When a reference clip shows the feel, read its **grammar** from frames (the template's recipe) and take that, never its content.
 
 For anything with art, approve still **style frames** of the key poses before any motion. Show the beat sheet and the style frames to the user.
 
-Done when every beat has a token, a named technique and an end state, every stateful piece returns to rest, and the user has approved the beat sheet.
+Done when every beat has a token, a named technique and an end state, every stateful piece returns to rest, every follower in a coupling table names its leader, a share and a lag, and the user has approved the beat sheet.
 
 ### 6. Build from the beat sheet
 
