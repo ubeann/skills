@@ -1,6 +1,6 @@
 ---
 name: art-critique
-description: Judge illustrations, mascots, scenes, banners and cards cold, as a reviewer who never saw them made. Scores six axes (identity held, one hand, AI-default motifs, defects in full-size crops, composition, the art in its real placement with its copy) and a mascot's hero on a seventh, the character against its brief, ranks candidates two at a time in both orders, and names the gap to premium per axis against a benchmark of professional work. Use when reviewing generated or hand-made art, picking the best of several generations, asking whether art looks premium or AI-made, or checking that copy on a card or banner does not break the art. Generating and fixing art is brand-art, which calls this skill at its gates; collecting the benchmark is moodboard; UI screens are impeccable or design-direction.
+description: Judge illustrations, mascots, scenes, banners and cards cold, as a reviewer who never saw them made. Scores six axes (identity held, one hand, AI-default motifs, defects in full-size crops, composition, the art in its real placement with its copy) and a mascot's hero on a seventh, the character against its brief, ranks candidates two at a time in both orders, names the gap to premium per axis against a benchmark of professional work, and re-checks a fix against the findings it answers. Use when reviewing generated or hand-made art, picking the best of several generations, asking whether art looks premium or AI-made, or checking that copy on a card or banner does not break the art. Generating and fixing art is brand-art, which calls this skill at its gates; collecting the benchmark is moodboard; UI screens are impeccable or design-direction.
 ---
 
 # Art critique
@@ -10,6 +10,8 @@ The agent that generated an image is the worst judge of it: it knows what it ask
 `<skill-dir>` below is the folder holding this file. The script needs Pillow.
 
 ## Steps
+
+Two branches. Art never judged, or redrawn, takes steps 1 to 6. Art judged before and fixed since takes step 1, then `references/recheck.md` in place of steps 2 to 5, then step 6.
 
 ### 1. Gather the brief
 
@@ -31,11 +33,13 @@ Done when every input above is a path that exists or is named as missing, and no
 python3 <skill-dir>/references/critique_sheet.py crops <art files> --out <scratch>/crops
 ```
 
-Open every file it wrote: the whole image, the blurred greyscale value read, and every crop at full resolution. A defect that is a few pixels in a whole image read at 1024 is plain in a crop. Work one image at a time: open its files, write its findings down, then move to the next. Opened all at once, a set of ten layouts is more images than stay in view, and the first ones drop out before they are judged. For composed targets also write the placements sheet:
+Open every file it wrote: the whole image with its blurred greyscale value read beside it, and every crop at full resolution. A defect that is a few pixels in a whole image read at 1024 is plain in a crop. Work one image at a time: open its files, write its findings down, then move to the next. Opened all at once, a set of ten layouts is more images than stay in view, and the first ones drop out before they are judged. For composed targets also write the placements sheet:
 
 ```sh
 python3 <skill-dir>/references/critique_sheet.py inplace <art files> --width 260 --width 600 --out <scratch>/inplace.png
 ```
+
+Every other view comes from the script too: `zoom` enlarges named places of one image on one sheet, `colour` gives a place's colour, its distance from the pack's palette and the contrast between two places, and `inplace --ground` shows a cut-out on the product's own grounds. In one product's work the critics wrote 96 scripts of their own for these views, and half the files they opened were ones they had made.
 
 For a mascot's hero candidate or anatomy pick, write the three cold reads of `references/rubric.md` axis 7 now, while the character brief is still unopened.
 
@@ -43,11 +47,9 @@ Done when every crop, value read and placement sheet has been opened, and each h
 
 ### 3. Judge
 
-Judge every image on every axis in `references/rubric.md`, reading `references/motifs.md` for axis 3. When the art has a pack, run `brand-art`'s `check.py` on it first and take its numbers as given; for a composed target take `compose_check.py`'s. Write each finding as a rubric row with its severity and the one change that fixes it, and give each image its verdict: pass, fix or regenerate.
+Judge every image on every axis in `references/rubric.md`, reading `references/motifs.md` for axis 3. When the art has a pack, run `brand-art`'s `check.py` on it first and take its numbers as given; for a composed target take `compose_check.py`'s. Write each finding as a rubric row with its severity, its place as a pixel box (`crops` prints each crop's box) and the one change that fixes it, and give each image its verdict: pass, fix or regenerate. A finding against something the owner chose goes to the owner as a question (`references/rubric.md`, When to stop).
 
-On a re-critique, apply `references/rubric.md` (When to stop): only criticals and unwaived majors keep an image at fix, and a finding against something the owner chose goes to the owner as a question.
-
-Done when every image has a verdict on all six axes, every hero candidate has one on the seventh, every fix names one change and a place in the image, and every motif row was checked.
+Done when every image has a verdict on all six axes, every hero candidate has one on the seventh, every fix names one change and a pixel box, and every motif row was checked.
 
 ### 4. Rank
 
