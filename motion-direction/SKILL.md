@@ -67,7 +67,9 @@ Record every sequence and read the frames as `references/review.md` describes. C
 
 Render the result in chat: one table per sequence (beat, planned, seen, status), the drift table from the inventory, the findings, each with file and line, what was seen and the fix, then the keyframe sheet.
 
-Done when every beat has a seen status, every off-scale literal and flag is a finding or a recorded exception, the owner has seen the keyframe sheet and watched every sequence, and every mark on a sheet the owner returned is a finding with its beat.
+End with the **next-thread brief**, in chat and ready to paste into a new thread: the next job and the skill for it, the files that hold what was decided (the Motion section of `DESIGN.md`, the beat sheets, the capture folders), and each finding or decision still open. Give it too when the owner turns to a job for another skill, before starting that job. The next job starts from the brief in a new thread, which reads the files and none of this conversation.
+
+Done when every beat has a seen status, every off-scale literal and flag is a finding or a recorded exception, the owner has seen the keyframe sheet and watched every sequence, every mark on a sheet the owner returned is a finding with its beat, and the next-thread brief is in chat.
 
 ## Working habits
 

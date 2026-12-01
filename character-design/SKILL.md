@@ -43,7 +43,9 @@ Done when the owner approved the story in words and picked a build. A pick that 
 
 Save the pick in `art/<name>/seed/`. Measure its proportions and write them as numbers into the Anatomy field and the Locked rows. Set the first line to `Status: approved by the owner on <date>`. Hand over to `brand-art`, whose `pack.json` names the brief as `"character": "character.md"`.
 
-Done when `character.md` starts with `Status: approved`, every Locked row is a number or a named shape, and `seed/` holds the pick.
+End with the **next-thread brief**, in chat and ready to paste into a new thread: the next job and the skill for it (the hero, with `brand-art`), the files that hold what was decided (`character.md`, `seed/`, the README), and each decision still open. Give it too when the owner turns to a job for another skill, before starting that job. Drawing starts from the brief in a new thread, which reads the files and none of this conversation.
+
+Done when `character.md` starts with `Status: approved`, every Locked row is a number or a named shape, and `seed/` holds the pick, and the next-thread brief is in chat.
 
 ## Sketch rounds
 

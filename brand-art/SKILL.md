@@ -101,7 +101,9 @@ A gate holds only where it runs on every push. When the product repo has no `.gi
 
 When the owner asks to commit or push while the gate is red, lead the reply with its problem count and the open findings. The way through a finding the owner accepts is `waived` with their reason in `review.json`.
 
-Done when the Handover section's criterion holds, an icon's lineup tests pass, `check.py --handover` exits 0, and the product repo's workflow runs the gate.
+End with the **next-thread brief**, in chat and ready to paste into a new thread: the next job and the skill for it, the files that hold what was decided (`art/<name>/README.md`, `pack.json`, `handover.md`), each decision still open, and what is approved and stays as it is. Give it too when the owner turns to a job for another skill, before starting that job. A new job starts from the brief in a new thread: in one product's work six jobs ran in one thread, every model call re-read about 390,000 tokens of it, and the usage limit stopped the icon work part-way.
+
+Done when the Handover section's criterion holds, an icon's lineup tests pass, `check.py --handover` exits 0, the product repo's workflow runs the gate, and the next-thread brief is in chat.
 
 ## Working habits
 
