@@ -16,7 +16,7 @@ On a **reference**, read only the parts its job needs:
 | Type | `roles` (family, size, weight, line height, letter spacing per element), then `type.sizes` for the full scale |
 | Colour | `colour.areaShare` for the proportions, `colour.text` and `colour.background` for the values; the top non-neutral background is usually the primary |
 | Surfaces and shape | `radius`, `shadow`, and the borders in `colour.border` |
-| Pattern (one flow) | The screenshot only: which elements, in what order, at what size relative to each other |
+| Pattern (one flow) | The screenshot only: which elements, in what order, at what size relative to each other. Its `content.words.densestScreen` is the product's word budget for that screen's mode (`presets.md`) |
 
 On **your own screen**, run `drift.py` with every saved JSON. Mark user content and third-party embeds with `data-drift-ignore` so a user's avatar colours or an embedded map do not count as drift.
 
@@ -46,7 +46,7 @@ There is no DOM, so read the code and confirm with screenshots.
    python3 <skill-dir>/references/drift.py none screen-omnibox.json --platform desktop
    ```
 
-   Pass the files that draw one screen to measure that screen, or the whole source folder to measure the system. For other stacks, count by hand against the budgets in `presets.md`.
+   Pass the files that draw one screen to measure that screen, or the whole source folder to measure the system. The content counts need the one-screen form, and the project's own primary button as `--primary 'PrimaryButton\('`. For other stacks, count by hand against the budgets in `presets.md`.
 4. Run the app (the simulator, or a disposable copy of a desktop app) and screenshot each core screen for the side-by-side check in step 6.
 
 A React Native app with a web target can use the rendered-page branch on its web build.

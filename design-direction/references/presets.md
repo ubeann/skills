@@ -54,8 +54,24 @@ Sizes are in px, or pt and dp on native. The target minimums come from Apple's a
 | Shadow recipes on one screen | 3 | 3 | 3 |
 | Spacing values off the 4 grid | 0 | 0 | 0 |
 | Text, background and border colours off the palette | 0 | 0 | 0 |
+| Primary actions in one screenful | 1 | 1 | 1 |
+| Labels that repeat their heading | 0 | 0 | 0 |
+| Words in the densest screenful | set per product | set per product | set per product |
 
 A screen that needs more than its budget is usually two screens, or a screen with a component from another system in it.
+
+The last three rows count content, the excess a generator adds unasked: redundant elements, too many calls to action, too much copy ([guide](https://www.agentiquette.dev/designing)). A **screenful** is one viewport height, so a long page is judged window by window and may carry one primary action in each.
+
+- **Primary actions** are the buttons filled with the primary colour. A second one in the same screenful is demoted to a quiet or text button.
+- **A repeated label** shares a word with the heading it sits under, by word stem, so "Last 10 votes" under "Voting" counts and "Last 10" does not. A repeat kept on purpose goes inside `data-drift-ignore`.
+- **Words have no universal budget.** Measure the pattern reference's screen (`references/measure.md`) and write the count into `DESIGN.md`'s Layout section, one line per mode the product has, with its source beside it:
+
+  ```markdown
+  Word budget (doing): 90      <!-- source: R4 pattern reference, its list screen at 390 -->
+  Word budget (selling): 140   <!-- source: R5 pattern reference, its first screenful at 1280 -->
+  ```
+
+  `drift.py --mode doing` or `--mode selling` checks a screen against its line. Until a line exists the count is reported with no budget, and the report says so.
 
 ## DESIGN.md format
 

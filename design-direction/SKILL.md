@@ -1,6 +1,6 @@
 ---
 name: design-direction
-description: Set a product's design direction before any UI is generated, then measure built screens for drift from it. Writes the brief (who it serves, the category assumption it bets against, its peak and end moments), gives each reference one job, locks a token system into DESIGN.md for app, website or desktop, and counts drift in type, spacing, colour and radius. Use when starting UI from references, when generated screens look generic or off-brand, or when screens stop matching each other. Building and polishing screens is the impeccable skill; a behaviour bug, its edge cases, or how users behave on a flow is ux-behaviour-audit; how the product moves is motion-direction.
+description: Set a product's design direction before any UI is generated, then measure built screens for drift from it. Writes the brief (who it serves, the category assumption it bets against, its peak and end moments), gives each reference one job, shows an undecided look as one screen drawn in three directions for the owner's pick, locks a token system into DESIGN.md for app, website or desktop, and counts drift in type, spacing, colour and radius, with the primary actions, repeated labels and words on each screen. Use when starting UI from references, when generated screens look generic or off-brand, or when screens stop matching each other. Building and polishing screens is the impeccable skill; a behaviour bug, its edge cases, or how users behave on a flow is ux-behaviour-audit; how the product moves is motion-direction.
 ---
 
 # Design direction
@@ -41,7 +41,9 @@ Done when every reference holds exactly one job and its taken values are written
 
 ### 4. Lock the system
 
-Start from the platform preset in `references/presets.md`, replace each value a reference's job supplies, and apply the rules in that file's first section. Write `DESIGN.md` in the format `impeccable` reads: YAML frontmatter tokens, then the canonical sections (`references/presets.md` lists them). Put the adjectives and the signature element in Overview, and each "not" from the brief in Do's and Don'ts beside the positive rule that replaces it. Mark the source of every token in a comment: a reference, the preset, or a brief decision.
+When type, colour, or surfaces and shape has no measured reference, when the owner cannot choose between two references for one job, or when the owner asks to see options, run the round in `references/direction-round.md` first: the brief's peak screen drawn in three directions, and the owner's pick supplies those values.
+
+Start from the platform preset in `references/presets.md`, replace each value a reference's job or the round's pick supplies, and apply the rules in that file's first section. Write `DESIGN.md` in the format `impeccable` reads: YAML frontmatter tokens, then the canonical sections (`references/presets.md` lists them). Put the adjectives and the signature element in Overview, and each "not" from the brief in Do's and Don'ts beside the positive rule that replaces it. Mark the source of every token in a comment: a reference, the round's pick, the preset, or a brief decision.
 
 Then check the tokens themselves (`<skill-dir>` is the folder holding this file):
 
@@ -49,7 +51,7 @@ Then check the tokens themselves (`<skill-dir>` is the folder holding this file)
 python3 <skill-dir>/references/drift.py DESIGN.md --platform <app|web|desktop>
 ```
 
-Done when `drift.py` reports the token system within budget for every platform the product ships on, and every token has a source comment.
+Done when `drift.py` reports the token system within budget for every platform the product ships on, every token has a source comment, and each of type, colour, and surfaces and shape came from a reference's measured values, the system already in use, or the owner's pick in a direction round.
 
 ### 5. Build the core flow first
 
@@ -63,8 +65,10 @@ Inventory each built screen as `references/measure.md` describes for its platfor
 
 ```sh
 python3 <skill-dir>/references/native_inventory.py <screen files> --tokens <token file> --out screen-<name>.json   # native
-python3 <skill-dir>/references/drift.py DESIGN.md screen-*.json --platform <app|web|desktop>
+python3 <skill-dir>/references/drift.py DESIGN.md screen-*.json --platform <app|web|desktop> --mode <doing|selling>
 ```
+
+Beside the token counts, each screen's table carries three content counts: primary actions in one screenful, labels that repeat their heading, and words in the densest screenful, checked against the word budget of the screen's mode. Run selling screens and doing screens separately, each with its `--mode`. `references/presets.md` has the budgets and how the word budget is measured from the pattern reference.
 
 On the existing branch with no `DESIGN.md` yet, pass `none` in its place to check the counts against the platform's budgets only.
 
@@ -72,7 +76,7 @@ Put the first screen built and the latest screen side by side in one image and l
 
 Render the result in chat as one table per screen (metric, budget, found, status), then the findings, each with element, value, nearest token and fix.
 
-Done when every count is within budget or each excess is a finding with its element and fix, and the side-by-side image has been looked at.
+Done when every count is within budget or each excess is a finding with its element and fix, each screen's word count has a budget from a measured reference or is reported as unbudgeted, and the side-by-side image has been looked at.
 
 ## Working habits
 

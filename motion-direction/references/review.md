@@ -43,10 +43,31 @@ For each row of the beat sheet, open the frames around its start and its end and
 | Jumps | no frame where the element skips position, blinks out or flashes unstyled |
 | Layout shift | nothing outside the beat's element moves |
 | Rest | a stateful piece reaches rest after every reaction |
+| Coupling | in the frame where a leader is at its extreme, each follower sits at its share of that travel and inside its limit; in a `rest` frame every part is at its "At rest" value. Measure the leader's and each follower's distance from rest in that one frame, in px or degrees |
 | Reduced motion | the reduced capture shows the row's reduced-motion behaviour |
 | Sound | a row with a sound hits one frame after its picture: `npx hyperframes audio <render> --json` lists where each sound hits, so compare it with the beat grid. Frames carry no sound, so this is the only check that hears |
 
 Agents miss single-frame faults that a person sees at once, so open the frames around every end state rather than sampling ([video at 19:31](https://www.youtube.com/watch?v=f-Ar8mwm3kQ&t=1171s)).
+
+## Keyframe sheet
+
+One image of the whole sequence that the owner can draw on. Each beat is a row with its number in the margin, its built frame at the start and at the end, and the reference clip's frame for the same moment beside each one:
+
+```sh
+python3 <skill-dir>/references/keyframe_sheet.py sheet beats.json --built <recording or seek folder> --ref <reference clip> --out <capture-dir>/keyframes.png
+```
+
+`beats.json` is the beat sheet's rows as data, with each beat's `ref_start` and `ref_end` taken from the readings of step 5; the script's `--help` has the format. The reference clip is the `clip.*` file `video-context` left in its folder. A sequence with no reference clip drops `--ref` and shows the built frames alone.
+
+Compare each built frame with the reference frame beside it, for the grammar only: how far the move has travelled by this moment, what has entered, where the weight sits. A difference is a finding against its beat, the same as a failed check above.
+
+Show the sheet in chat and tell the owner the pen colour the script printed. It picks the one of red, blue and green that the frames use least, because a red mark on pink art cannot be found again ([guide](https://www.agentiquette.dev/animating)). When the owner pastes a marked copy back:
+
+```sh
+python3 <skill-dir>/references/keyframe_sheet.py marks <capture-dir>/keyframes.png <marked copy>
+```
+
+It prints one line per mark with its beat and frame. Open the marked copy at each one, read the arrow or note, and write a finding row for it: the beat, what the mark asks for, the fix. When the copy is a crop, the script says so; read it by eye from the beat numbers in the margin.
 
 ## Craft bar
 
@@ -108,4 +129,5 @@ Render in chat:
 1. Per sequence: | Beat | Planned | Seen | Status |, then the rubric scores by round.
 2. The drift table: | Metric | Budget | Found | Status |.
 3. Findings: | File:line | Seen | Fix |, most severe first.
-4. The capture folders, so the owner can open the frames.
+4. The keyframe sheet, and the pen colour to mark it in.
+5. The capture folders, so the owner can open the frames.

@@ -49,11 +49,11 @@ Done when every job has exactly one runtime with its cost written beside it, and
 
 ### 5. Storyboard every sequence as a beat sheet
 
-Write one beat sheet per sequence with the templates in `references/beat-sheet.md`: the trigger, then one row per beat (start, duration token, element, from and to, the technique's name, easing token, sound), then the interruption and reduced-motion rows. A stateful piece also gets a state table in which every state returns to **rest**. A video also gets its shot list and beat grid. When a reference clip shows the feel, read its **grammar** from frames (the template's recipe) and take that, never its content.
+Write one beat sheet per sequence with the templates in `references/beat-sheet.md`: the trigger, then one row per beat (start, duration token, element, from and to, the technique's name, easing token, sound), then the interruption and reduced-motion rows. A stateful piece also gets a state table in which every state returns to **rest**. A piece built from parts also gets a **coupling table**: which part leads, which parts follow, by what share and how late. A video also gets its shot list and beat grid. When a reference clip shows the feel, read its **grammar** from frames (the template's recipe) and take that, never its content.
 
 For anything with art, approve still **style frames** of the key poses before any motion. Show the beat sheet and the style frames to the user.
 
-Done when every beat has a token, a named technique and an end state, every stateful piece returns to rest, and the user has approved the beat sheet.
+Done when every beat has a token, a named technique and an end state, every stateful piece returns to rest, every follower in a coupling table names its leader, a share and a lag, and the user has approved the beat sheet.
 
 ### 6. Build from the beat sheet
 
@@ -63,11 +63,11 @@ Done when the sequence plays on its target from a real trigger, and the builder'
 
 ### 7. Watch and measure
 
-Record every sequence and read the frames as `references/review.md` describes. Check each beat against the sheet: it starts at its time, lands on its end state, and nothing clips, jumps or shifts layout. Play it again with reduced motion on. Rerun the inventory for drift and apply `review-animations`' standards to the changed code. Score each sequence on the review rubric and fix the lowest score first, for at most three rounds; then the owner watches it at native size on their own device.
+Record every sequence and read the frames as `references/review.md` describes. Check each beat against the sheet: it starts at its time, lands on its end state, and nothing clips, jumps or shifts layout. Play it again with reduced motion on. Build the keyframe sheet with `references/keyframe_sheet.py` (the review file has the commands): every beat's built frames with the reference clip's beside them, as one image the owner can mark. Rerun the inventory for drift and apply `review-animations`' standards to the changed code. Score each sequence on the review rubric and fix the lowest score first, for at most three rounds; then the owner watches it at native size on their own device.
 
-Render the result in chat: one table per sequence (beat, planned, seen, status), the drift table from the inventory, then the findings, each with file and line, what was seen and the fix.
+Render the result in chat: one table per sequence (beat, planned, seen, status), the drift table from the inventory, the findings, each with file and line, what was seen and the fix, then the keyframe sheet.
 
-Done when every beat has a seen status, every off-scale literal and flag is a finding or a recorded exception, and the owner has watched every sequence.
+Done when every beat has a seen status, every off-scale literal and flag is a finding or a recorded exception, the owner has seen the keyframe sheet and watched every sequence, and every mark on a sheet the owner returned is a finding with its beat.
 
 ## Working habits
 
