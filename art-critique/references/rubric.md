@@ -6,9 +6,9 @@ Write every finding as a row:
 
 | Image | Axis | Severity | What is wrong, where | The one change |
 |---|---|---|---|---|
-| card-learn | One hand | critical | the island has thin hatched lines; the character has one bold outline | redraw the ground with the character's outline weight, two flat tones, no hatching |
+| card-learn | One hand | critical | the island (0,620,1024,1024) has thin hatched lines; the character has one bold outline | redraw the ground with the character's outline weight, two flat tones, no hatching |
 
-Severity: **critical** blocks shipping (identity lost, a defect a viewer notices, text that cannot be read); **major** a professional would send back; **minor** worth fixing in the same pass. Name the place in the image (the lid, the left hand, the top-right sky) so the fix can be aimed.
+Severity: **critical** blocks shipping (identity lost, a defect a viewer notices, text that cannot be read); **major** a professional would send back; **minor** worth fixing in the same pass. Name the place in the image (the lid, the left hand, the top-right sky) with its pixel box, left,top,right,bottom in the file's own pixels, so the fix can be aimed and the re-check can open exactly that place.
 
 ## When to stop
 
@@ -18,7 +18,7 @@ A cold reader finds something new on every pass. In the cast's round 9, each re-
 - every **major** is fixed, or the owner waived it with a reason (`--verdict waived --note "<reason>"`);
 - **minors** never hold shipping: list them in the report and leave them.
 
-An image gets at most two fix passes after the owner approved it. After the second, each major still open goes to the owner as one line with its three choices (fix and its cost, waive, regenerate), not into a third pass.
+A fixed file is judged by `references/recheck.md`, against its own findings and what the fix changed, never by a second full critique. An image gets at most two fix passes after the owner approved it. After the second, each major still open goes to the owner as one line with its three choices (fix and its cost, waive, regenerate), not into a third pass.
 
 A finding against something the owner chose in a gallery (a sky the owner picked, a pose the owner asked for) is a question for the owner, not a fix: either the bible changes to match what they chose, or the finding is waived.
 
