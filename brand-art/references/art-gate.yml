@@ -1,6 +1,6 @@
 # The art handover gate, run on every push that touches art/.
 # A copy of references/art-gate.yml in the brand-art skill: change it there, then copy it again.
-name: art gate
+name: Art Gate
 on:
   push:
     branches: [main]
@@ -9,6 +9,7 @@ on:
     paths: ["art/**"]
 jobs:
   handover:
+    name: Handover
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4  # no LFS download: the gate reads each pointer's hash
@@ -18,5 +19,5 @@ jobs:
           path: .skills
           sparse-checkout: brand-art/references
       - run: python3 -m pip install --quiet pillow numpy
-      - name: handover gate
+      - name: Handover gate
         run: for p in art/*/pack.json; do python3 .skills/brand-art/references/check.py --handover "$(dirname "$p")" || exit 1; done
