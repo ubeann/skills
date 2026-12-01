@@ -43,6 +43,11 @@ art/<name>/
   "styles": {"recraft": {"style_id": "<uuid>", "model": "recraftv4_1_raster"}},
   "soul_id": null,
   "checks": {"shape_min": 0.75},
+  "benchmark": [
+    {"ref": "x-<author>-<id>", "url": "https://x.com/<author>/status/<id>", "bar": "icon finish: two or three tones per shape, no outline"},
+    {"ref": "pinterest-<id>", "url": "https://www.pinterest.com/pin/<id>/", "bar": "scene light: one warm source"},
+    {"ref": "x-<author>-<id>", "url": "https://x.com/<author>/status/<id>", "bar": "character sheet: poses that overlap at new angles"}
+  ],
   "targets": {"source": ["raw/*.png"], "image": ["out/icon-1024.png"], "layout": ["out/layouts/*.png"]}
 }
 ```
@@ -52,9 +57,18 @@ art/<name>/
 - `palette` roles are `dominant`, `secondary`, `accent`, `neutral`; values are `#RRGGBB`.
 - `checks` overrides any default threshold in `check.py` (its source lists them). Loosen one only with a reason in the README.
 - `styles` holds one entry per vendor model: a Recraft style ID works only with the model it was created for.
+- `benchmark` is the art bible's field 13 as data: three to five pieces, each with `ref` (its folder in the moodboard library), `url` and `bar`. `check.py --pack` fails a pack without one, so it exists before any target is generated.
 - `targets` lists every shipped file by kind, as globs relative to the pack (`../../assets/...` reaches outside it): `source` ships only inside a layout, `image` ships as it is, `layout` is composed. `check.py --handover` reads it; its docstring says which verdicts each kind needs.
 
 `review.json` beside the pack holds the verdicts: `check.py --record`, `compose_check.py --record` and `art-critique`'s `record` each write theirs, pinned to the file's hash. Commit it with the art.
+
+A **derived** file is a cut of one reviewed master: a resize, crop, pad, mask or format change, with no pixel redrawn or recoloured (an icon's size set, a trimmed cut-out, a store icon). It takes its verdicts from the master, for as long as neither file changes:
+
+```sh
+python3 <skill-dir>/references/check.py --derived art/<name>/review.json --from art/<name>/out/icon/icon-1024.png art/<name>/out/icon/sizes/*.png
+```
+
+A dark or tinted version, a recolour, a drawing simplified for small sizes and a vector traced from the master are new images: each is reviewed as itself. Run the command again after every export, since a re-cut file has a new hash.
 
 ## Mascot
 
