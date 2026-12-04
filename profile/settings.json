@@ -53,7 +53,8 @@
     "mattpocock-skills@mattpocock": true,
     "impeccable@impeccable": true,
     "antislop@anti-slop": true,
-    "diagram-design@diagram-design": true
+    "diagram-design@diagram-design": true,
+    "pstack@cursor-plugins": true
   },
   "extraKnownMarketplaces": {
     "claude-plugins-official": {
@@ -134,6 +135,12 @@
       "source": {
         "source": "github",
         "repo": "cathrynlavery/diagram-design"
+      }
+    },
+    "cursor-plugins": {
+      "source": {
+        "source": "github",
+        "repo": "cursor/plugins"
       }
     }
   },
