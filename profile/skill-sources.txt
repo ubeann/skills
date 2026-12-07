@@ -9,3 +9,6 @@
 ~/.claude/skills/yab-browser        # installed by yab
 ~/.claude/skills/golang-*           # samber/cc-skills-golang
 !impeccable                         # the impeccable plugin ships it
+~/.claude/plugins/marketplaces/cursor-plugins/cursor-team-kit/skills/deslop
+                                    # cursor/plugins clone: the `/deslop` pstack runs before a commit.
+                                    # cursor-team-kit has no Claude Code build, so it cannot be installed as a plugin.

@@ -50,7 +50,7 @@ scripts/link.sh           the skills step only
 projects.txt              project name -> checkout path for project-scoped skills
 profile/settings.json     keys merged into each profile's settings.json: plugins, marketplaces, hooks, permissions
 profile/mcp.json          user-scope MCP servers; write secrets as ${VAR}, read from the env at sync time
-profile/skill-sources.txt skills kept outside this repo (npx skills, but, yab), linked into each profile from where they live
+profile/skill-sources.txt skills kept outside this repo (npx skills, but, yab, a marketplace clone), linked into each profile from where they live
 profile/home/             files symlinked into each profile at the same path (rules/, CLAUDE.md, agents/)
 profile/t3-aliases.json   every T3 Code alias (provider instance): name, color, profile dir, settings
 assets/                   banner, brand icon, favicon, a tile per skill in skills/, a card per skill in cards/
