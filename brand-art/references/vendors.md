@@ -106,7 +106,7 @@ Cost per image: 2.6 Sunburst 356 ElevenLabs credits, 2.5 Sunburst 341, `gpt-imag
 
 ## Recraft
 
-**Setup.** The hosted MCP server is `https://mcp.recraft.ai/mcp` (HTTP, OAuth), already in `profile/mcp.json`. Sign in once per profile with `/mcp`. When its tools do not appear in a session, stop and ask the owner to re-authorise; the generation steps cannot run without them.
+**Setup.** The hosted MCP server is `https://mcp.recraft.ai/mcp` (HTTP, OAuth), served by T3 Code's MCP gateway from `profile/t3-mcp.json`. Sign in once per machine when T3 Code asks. When its tools do not appear in a session, stop and ask the owner to re-authorise; the generation steps cannot run without them.
 
 **Tools**: `generate_image`, `create_style`, `image_to_image`, `vectorize_image`, `remove_background`, `replace_background`, `crisp_upscale`, `creative_upscale`, `get_user` (credits), `list_basic_styles`.
 
@@ -130,7 +130,7 @@ Cost per image: 2.6 Sunburst 356 ElevenLabs credits, 2.5 Sunburst 341, `gpt-imag
 
 ## ElevenLabs
 
-**Setup.** The hosted MCP server is `https://api.elevenlabs.io/v1/mcp-creative` (HTTP, OAuth), in `profile/mcp.json` as `elevenlabs`. Sign in once per profile with `/mcp`. Use this URL, not the Claude directory connector, which leaves out image generation. It worked on the Starter plan; `account_get_usage` gives the plan and credits used.
+**Setup.** The hosted MCP server is `https://api.elevenlabs.io/v1/mcp-creative` (HTTP, OAuth), in `profile/mcp.json` as `elevenlabs`. Sign in once per profile with `/mcp`. It stays out of T3 Code's gateway, which cannot sign in to it: ElevenLabs offers no client registration, only hosted client metadata (CIMD). Use this URL, not the Claude directory connector, which leaves out image generation. It worked on the Starter plan; `account_get_usage` gives the plan and credits used.
 
 **The loop, mapped.** One flow (`creative_create_flow`) per character holds every call. Put the hero on it once: `creative_create_asset_upload` with the exact byte size, PUT the bytes with curl, then `creative_finalize_asset_upload` with the `flow_id` returns the hero's `node_id`. Each edit is `creative_edit_image` with that `node_id` in `connect_from`. Calls return before the image exists: poll `creative_get_flow_run_status` (about a minute per image), then download the `content_url` into `raw/` and log the `flow_id` and generation id.
 
@@ -162,7 +162,7 @@ higgsfield generate create nano_banana_2 \
 
 `--wait` prints the result URL; download it into `raw/` with curl and treat it as data. `--json` output carries the job ID for the log.
 
-**MCP.** `https://mcp.higgsfield.ai/mcp` (HTTP, OAuth through Higgsfield's sign-in, no API key), in `profile/mcp.json`. Sign in once per profile with `/mcp`. Its workflows lean towards video and ads; image work here goes through the CLI.
+**MCP.** `https://mcp.higgsfield.ai/mcp` (HTTP, OAuth through Higgsfield's sign-in, no API key), served by T3 Code's MCP gateway from `profile/t3-mcp.json`. Sign in once per machine when T3 Code asks. Its workflows lean towards video and ads; image work here goes through the CLI.
 
 **Image models with references** (from `higgsfield model get`):
 
