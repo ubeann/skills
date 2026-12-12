@@ -6,7 +6,8 @@ dir, which T3 Code launches through CLAUDE_CONFIG_DIR. Each run first writes thi
 machine's T3 Code aliases, then does five steps in every profile:
 
   t3        add the aliases ~/.config/skills/machine.json picks from profile/t3-aliases.json
-            to T3 Code, and create their profile dirs (once per machine, not per profile)
+            to T3 Code, and create their profile dirs; write the MCP servers in
+            profile/t3-mcp.json into T3 Code's gateway (once per machine, not per profile)
   plugins  add the marketplaces in profile/settings.json, install its enabled plugins,
             uninstall plugins and remove marketplaces the repo dropped
   mcp       add the servers in profile/mcp.json at user scope (`${VAR}` reads the env)
@@ -452,18 +453,35 @@ def note(msg):
 
 
 def sync_t3(repo):
-    """Write this machine's aliases into T3 Code. Returns the profile dirs it created."""
+    """Write this machine's aliases and the gateway's MCP servers into T3 Code.
+
+    Returns the profile dirs it created.
+    """
     if not T3_SETTINGS.is_file():
         return []  # T3 Code is not installed here
+    state_path = MACHINE_FILE.parent / "t3-sync.json"
+    state = read_json(state_path, {})
+    settings = read_json(T3_SETTINGS, {})
+    before = json.dumps(settings, sort_keys=True)
+    created = sync_t3_aliases(repo, settings, state)
+    sync_t3_mcp(repo, settings, state)
+    if json.dumps(settings, sort_keys=True) != before:
+        if not args.dry_run:
+            write_json(T3_SETTINGS, settings)  # T3 Code reloads it live
+        note(f"{'would update' if args.dry_run else 'updated'} {T3_SETTINGS}")
+    if not args.dry_run:
+        state_path.parent.mkdir(parents=True, exist_ok=True)
+        write_json(state_path, state)
+    return created
+
+
+def sync_t3_aliases(repo, settings, state):
     machine = read_json(MACHINE_FILE, None)
     if machine is None:
         note(f"no {MACHINE_FILE}; aliases left alone (copy profile/t3-machine.example.json)")
         return []
     catalog = read_json(repo / "profile/t3-aliases.json", {}).get("aliases", {})
-    state_path = MACHINE_FILE.parent / "t3-sync.json"
-    owned = read_json(state_path, {}).get("instances", {})
-    settings = read_json(T3_SETTINGS, {})
-    before = json.dumps(settings, sort_keys=True)
+    owned = state.get("instances", {})
     instances = settings.setdefault("providerInstances", {})
     applied, created = {}, []
 
@@ -496,22 +514,42 @@ def sync_t3(repo):
             instances[iid]["enabled"] = False
             note(f"{'would turn' if args.dry_run else 'turned'} off alias {instances[iid].get('displayName', iid)}")
 
-    if json.dumps(settings, sort_keys=True) != before:
-        if not args.dry_run:
-            write_json(T3_SETTINGS, settings)  # T3 Code reloads it live
-        note(f"{'would update' if args.dry_run else 'updated'} {T3_SETTINGS}")
-    if not args.dry_run:
-        write_json(state_path, {"instances": applied})
+    state["instances"] = applied
     return created
+
+
+# The gateway's servers are the same on every machine, so they sync without the
+# machine file. A server is written in T3 Code's own shape. A server the repo
+# drops is removed only if it is still exactly what the last run wrote; one
+# changed in T3 Code since is left alone. Sign-ins live outside settings.json.
+
+def sync_t3_mcp(repo, settings, state):
+    wanted = read_json(repo / "profile/t3-mcp.json", {}).get("mcpServers", {})
+    owned = state.get("mcpServers", {})
+    servers = settings.setdefault("mcpServers", {})
+    for name, spec in wanted.items():
+        if name not in servers:
+            note(f"{'would add' if args.dry_run else 'added'} MCP server {name}")
+        merge_owned(servers.setdefault(name, {}), spec, owned.get(name, {}))
+    for name, spec in owned.items():
+        if name not in wanted and servers.get(name) == spec:
+            del servers[name]
+            note(f"{'would remove' if args.dry_run else 'removed'} MCP server {name}")
+    state["mcpServers"] = wanted
 
 
 def report_t3_drift(repo):
     if not T3_SETTINGS.is_file():
         return
     ids = {spec["id"] for spec in read_json(repo / "profile/t3-aliases.json", {}).get("aliases", {}).values()}
-    for iid, inst in read_json(T3_SETTINGS, {}).get("providerInstances", {}).items():
+    settings = read_json(T3_SETTINGS, {})
+    for iid, inst in settings.get("providerInstances", {}).items():
         if inst.get("driver") == "claudeAgent" and iid not in ids:
             print(f"t3: only here: alias {inst.get('displayName', iid)} ({iid})")
+    servers = read_json(repo / "profile/t3-mcp.json", {}).get("mcpServers", {})
+    for name in settings.get("mcpServers", {}):
+        if name not in servers:
+            print(f"t3: only here: MCP server {name}")
 
 
 # ---- main ------------------------------------------------------------------
