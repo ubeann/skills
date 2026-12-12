@@ -1,0 +1,29 @@
+{
+  "mcpServers": {
+    "recraft": {
+      "enabled": true,
+      "transport": {
+        "type": "http",
+        "url": "https://mcp.recraft.ai/mcp",
+        "headers": []
+      }
+    },
+    "higgsfield": {
+      "enabled": true,
+      "transport": {
+        "type": "http",
+        "url": "https://mcp.higgsfield.ai/mcp",
+        "headers": []
+      }
+    },
+    "yab-browser": {
+      "enabled": true,
+      "transport": {
+        "type": "stdio",
+        "command": "/Applications/yab.app/Contents/MacOS/yab",
+        "args": ["mcp"],
+        "env": []
+      }
+    }
+  }
+}

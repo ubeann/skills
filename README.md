@@ -53,6 +53,7 @@ profile/mcp.json          user-scope MCP servers; write secrets as ${VAR}, read 
 profile/skill-sources.txt skills kept outside this repo (npx skills, but, yab, a marketplace clone), linked into each profile from where they live
 profile/home/             files symlinked into each profile at the same path (rules/, CLAUDE.md, agents/)
 profile/t3-aliases.json   every T3 Code alias (provider instance): name, color, profile dir, settings
+profile/t3-mcp.json       MCP servers in T3 Code's gateway, which serves them to every agent T3 Code runs
 assets/                   banner, brand icon, favicon, a tile per skill in skills/, a card per skill in cards/
 art/cast/                 how the cast is made: art bible, hero, face kit, costumes, build.py
 AGENTS.md                 pointers for any coding agent working here
@@ -71,7 +72,7 @@ python3 scripts/check_skills.py   # validate every skill
 python3 scripts/sync_profiles.py  # sync every profile: plugins, mcp, settings, skills, files
 python3 scripts/sync_profiles.py --dry-run --only settings   # preview one step
 python3 scripts/sync_profiles.py --drift    # what a profile has that the repo does not
-python3 scripts/sync_profiles.py --only t3  # write this machine's T3 Code aliases
+python3 scripts/sync_profiles.py --only t3  # write this machine's T3 Code aliases and gateway MCP servers
 sh scripts/link.sh                # skills only
 ```
 
@@ -84,7 +85,7 @@ Every change goes through `profile/` (or a skill folder) in a PR. Once it merges
 | Add a plugin | `enabledPlugins` (and its marketplace in `extraKnownMarketplaces`) in `profile/settings.json` | adds the marketplace, installs the plugin |
 | Turn a plugin off | set it to `false` | keeps it installed, disabled |
 | Remove a plugin | delete its `enabledPlugins` entry; delete the marketplace too if nothing else uses it | uninstalls it; removes the marketplace unless a plugin still installed in that profile needs it |
-| Add, change or remove an MCP server | `profile/mcp.json` | `claude mcp add-json` / `remove` at user scope |
+| Add, change or remove an MCP server | `profile/t3-mcp.json` for T3 Code's gateway; `profile/mcp.json` for one only Claude Code can sign in to | writes T3 Code's settings / `claude mcp add-json` / `remove` at user scope |
 | Add or remove a repo skill | the skill folder | links it / removes the link |
 | Add or remove a skill another tool installs | a line in `profile/skill-sources.txt`, or `!name` to skip one | links it / removes the link; the installer's copy itself is never deleted |
 | Change any other setting (hooks, permissions, `env`) | `profile/settings.json` | merges it; a key or list entry deleted here is deleted there |
@@ -113,5 +114,14 @@ An alias (Cherry, Basil, Manggo, Coconut) is a T3 Code provider instance: one Cl
 - Only the fields the catalog names are written. An alias dropped from the machine file is turned off, not deleted, so its old threads still open.
 - Logins never sync. Sign in each new profile once: `CLAUDE_CONFIG_DIR=~/.claude-<alias> claude`, then `/login`, then `/mcp` for OAuth servers.
 - `--drift` also lists aliases made by hand in T3 Code, so you can add them to the catalog.
+
+## T3 Code MCP gateway
+
+T3 Code's gateway serves its MCP servers to every agent it runs, Claude or not, and signs in to each once per machine instead of once per profile. `profile/t3-mcp.json` lists them in T3 Code's own shape (`enabled`, `transport`). The `t3` step writes them into `~/.t3/userdata/settings.json`, with or without a machine file.
+
+- Prefer the gateway. Keep a server in `profile/mcp.json` only when the gateway cannot sign in to it: ElevenLabs offers no client registration, only hosted client metadata (CIMD), which Claude Code supports and the gateway does not.
+- A server in both files shows its tools twice to Claude agents in T3 Code.
+- Never write a secret here. Add a server that needs one through T3 Code, which stores the secret outside `settings.json`, and leave that server out of the repo.
+- A server dropped from the file is removed, unless it was changed in T3 Code since the last sync. `--drift` lists gateway servers the repo does not have.
 
 On a new machine: clone this repo to `~/skills`, copy `profile/t3-machine.example.json` to `~/.config/skills/machine.json` and edit it, run `python3 scripts/sync_profiles.py`, then sign in each profile.
